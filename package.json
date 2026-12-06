@@ -7,7 +7,8 @@
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "reset-db": "node --disable-warning=ExperimentalWarning server/seed.js --reset",
     "simulate": "node --disable-warning=ExperimentalWarning scripts/simulate-sensor.js",
-    "test": "node --disable-warning=ExperimentalWarning --test"
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "build:pages": "node scripts/build-pages.js"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -18,5 +19,9 @@
     "bcryptjs": "^3.0.3",
     "express": "^4.22.3",
     "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sql.js": "^1.17.0"
   }
 }

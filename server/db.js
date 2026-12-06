@@ -135,4 +135,4 @@ function transaction(db, fn) {
   }
 }
 
-module.exports = { openDb, transaction };
+module.exports = { openDb, transaction, SCHEMA };

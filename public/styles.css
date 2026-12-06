@@ -96,3 +96,5 @@ th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: up
   #map { height: 320px; }
   .station-list { max-height: none; }
 }
+.demo-banner { background: #fff7e0; color: #6b4e00; text-align: center; font-size: .85rem; padding: .4rem 1rem; border-bottom: 1px solid #f3dfa5; }
+.demo-banner .link { color: #6b4e00; }

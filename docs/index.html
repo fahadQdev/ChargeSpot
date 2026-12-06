@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChargeSpot</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2310b981' d='M13 2 4 14h7l-1 8 9-12h-7z'/></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="bolt">⚡</span> ChargeSpot</a>
+    <nav id="nav"></nav>
+    <div id="userbox"></div>
+  </header>
+  <div class="demo-banner">Online demo: everything runs in your browser and the data is saved only on this device. <button class="link" onclick="resetDemo()">Reset demo data</button></div>
+  <main id="view"><p class="muted center">Loading…</p></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="sql-wasm.js"></script>
+  <script src="demo-api.js"></script>
+  <script>window.__apiReady.then(function () { var s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s); })
+    .catch(function (e) { document.getElementById('view').innerHTML = '<div class="card">The demo could not start: ' + e.message + '</div>'; });</script>
+</body>
+</html>
