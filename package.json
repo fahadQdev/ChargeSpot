@@ -1,0 +1,22 @@
+{
+  "name": "chargespot",
+  "version": "1.0.0",
+  "description": "ChargeSpot - Electric Vehicle Charging Station Management System (CS 1350 course project, first release)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "reset-db": "node --disable-warning=ExperimentalWarning server/seed.js --reset",
+    "simulate": "node --disable-warning=ExperimentalWarning scripts/simulate-sensor.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "private": true,
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
