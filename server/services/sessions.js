@@ -100,7 +100,7 @@ function makeSessionService(db, clock) {
   function detail(id) {
     const s = db
       .prepare(`SELECT se.*, r.ref, r.start_ts, r.end_ts, c.label AS charger_label, c.connector_type, c.power_kw,
-                       st.name AS station_name, st.address AS station_address, v.plate, v.make_model,
+                       st.name AS station_name, st.address AS station_address, v.plate, v.make_model, v.battery_kwh, st.lat, st.lng,
                        u.name AS driver_name, u.email AS driver_email
                 FROM sessions se
                 JOIN reservations r ON r.id = se.reservation_id

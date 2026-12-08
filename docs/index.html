@@ -2,23 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B3D2E">
   <title>ChargeSpot</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2310b981' d='M13 2 4 14h7l-1 8 9-12h-7z'/></svg>">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='6' y='3' width='12' height='19' rx='3' fill='%230B3D2E'/><rect x='9' y='1' width='6' height='3' rx='1' fill='%230B3D2E'/><rect x='8.5' y='11' width='7' height='8.5' rx='1.2' fill='%2322C55E'/></svg>">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#/"><span class="bolt">⚡</span> ChargeSpot</a>
-    <nav id="nav"></nav>
-    <div id="userbox"></div>
-  </header>
+  <nav id="rail" aria-label="Main"></nav>
   <div class="demo-banner">Online demo: everything runs in your browser and the data is saved only on this device. <button class="link" onclick="resetDemo()">Reset demo data</button></div>
-  <main id="view"><p class="muted center">Loading…</p></main>
+  <main id="view"><div class="boot"><span class="cells big"><i></i><i></i><i></i></span></div></main>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="sql-wasm.js"></script>
   <script src="demo-api.js"></script>
   <script>window.__apiReady.then(function () { var s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s); })

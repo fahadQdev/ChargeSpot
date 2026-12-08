@@ -32,6 +32,8 @@ esbuild.buildSync({
 
 fs.copyFileSync(path.join(root, 'public', 'app.js'), path.join(out, 'app.js'));
 fs.copyFileSync(path.join(root, 'public', 'styles.css'), path.join(out, 'styles.css'));
+fs.cpSync(path.join(root, 'public', 'vendor'), path.join(out, 'vendor'), { recursive: true });
+fs.cpSync(path.join(root, 'public', 'fonts'), path.join(out, 'fonts'), { recursive: true });
 fs.copyFileSync(path.join(root, 'node_modules', 'sql.js', 'dist', 'sql-wasm-browser.js'), path.join(out, 'sql-wasm.js'));
 fs.copyFileSync(path.join(root, 'node_modules', 'sql.js', 'dist', 'sql-wasm-browser.wasm'), path.join(out, 'sql-wasm-browser.wasm'));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
