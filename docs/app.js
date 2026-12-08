@@ -251,8 +251,9 @@ async function pageMap() {
   // Map: drag to move; scroll, pinch, double-click or the +/- buttons to zoom.
   const map = L.map('map', { zoomControl: false, minZoom: 5, maxZoom: 19, zoomSnap: 0.5, wheelPxPerZoomLevel: 90 }).setView([pos.lat, pos.lng], 12);
   state.map = map;
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+  // OpenStreetMap tiles: free, no API key needed (attribution required).
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
   }).addTo(map);
   let meMarker = null;
   $('#zin').onclick = () => map.zoomIn();

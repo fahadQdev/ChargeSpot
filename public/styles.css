@@ -169,6 +169,7 @@ tr:last-child td { border-bottom: none; }
 .pin.sel .body, .pin.hl .body { transform: rotate(-45deg) scale(1.18); background: var(--green-d); } .pin.sel .n, .pin.hl .n { color: #fff; }
 .mepin { width: 20px; height: 20px; border-radius: 50%; background: #2563EB; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(37, 99, 235, .2); }
 .leaflet-control-attribution { font-size: 10.5px; }
+.leaflet-tile-pane { filter: saturate(.7) contrast(.95); } /* calmer map colours so the pins stand out */
 
 /* ---------- reservations ---------- */
 .bk { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
