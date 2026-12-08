@@ -1,7 +1,8 @@
 node_modules/
-data/
-*.db
-*.db-wal
-*.db-shm
+client/dist/
+server/backups/
 .env
+*.log
 .DS_Store
+client/dist-demo/
+client/dist-demo2/

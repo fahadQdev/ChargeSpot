@@ -1,29 +1,16 @@
 {
   "name": "chargespot",
   "version": "1.0.0",
-  "description": "ChargeSpot - Electric Vehicle Charging Station Management System (CS 1350 course project, first release)",
-  "main": "server/index.js",
-  "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server/index.js",
-    "reset-db": "node --disable-warning=ExperimentalWarning server/seed.js --reset",
-    "simulate": "node --disable-warning=ExperimentalWarning scripts/simulate-sensor.js",
-    "test": "node --disable-warning=ExperimentalWarning --test",
-    "build:pages": "node scripts/build-pages.js"
-  },
-  "engines": {
-    "node": ">=22.13.0"
-  },
   "private": true,
-  "license": "UNLICENSED",
-  "dependencies": {
-    "@fontsource/space-grotesk": "^5.3.1",
-    "bcryptjs": "^3.0.3",
-    "express": "^4.22.3",
-    "jsonwebtoken": "^9.0.3",
-    "leaflet": "^1.9.4"
+  "description": "ChargeSpot - Electric Vehicle Charging Station Management System (CS 1350, Group 2)",
+  "scripts": {
+    "setup": "npm install --prefix server && npm install --prefix client && npm run build --prefix client && npm run db:setup --prefix server",
+    "start": "npm start --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "test": "npm test --prefix server",
+    "simulate": "npm run simulate --prefix server --",
+    "build:pages": "npm run build:pages --prefix client"
   },
-  "devDependencies": {
-    "esbuild": "^0.28.2",
-    "sql.js": "^1.17.0"
-  }
+  "engines": { "node": ">=22.12" }
 }

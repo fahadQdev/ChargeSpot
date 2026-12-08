@@ -1,149 +1,127 @@
-# ChargeSpot – EV Charging Station Management System
+# ChargeSpot – Electric Vehicle Charging Station Management System
 
-ChargeSpot helps electric vehicle drivers find nearby charging stations, see live charger status, reserve a charger for a time window, check in, charge and pay. Administrators manage stations, chargers and users from a dashboard.
+First release (v1.0) of the CS 1350 Software Engineering 1 project, Group 2, Imam Mohammad Ibn Saud Islamic University.
 
-Course project for **CS 1350 Software Engineering 1**, Imam Mohammad Ibn Saud Islamic University, College of Computer and Information Sciences.
-This repository is the **first release (Phase 3, Sprint 3)**.
+ChargeSpot helps EV drivers find compatible charging stations, reserve a charger, check in with a QR code / booking reference, charge, and pay afterwards. Administrators manage stations, chargers and users, watch a live dashboard, handle charger alerts and export reports.
 
-| Team member | Role |
+| Team member | Student ID | Main area in Sprint 3 |
+|---|---|---|
+| Moaid Abdu Ajlan (Team Leader) | 446016875 | Reservations, auto-release, booking confirmation, notifications, sessions & cost, release |
+| Fahad Abdullah Almousa | 446002045 | Payments, password reset, history pages, security, backups, CI, test plan and testing |
+| Abdulrahman Fahd Al-Otaibi | 445012568 | IoT broker & simulator, alerts, admin dashboard, reports, driver screens and mobile layout |
+| Omar Saqer Alanazi | 445009610 | No Sprint 3 tasks |
+
+## Architecture
+
+Layered client–server (as designed in Phase 2):
+
+```
+ Driver web app ─┐                         ┌─ PostgreSQL (transactions + exclusion constraint against double booking)
+ (responsive)    ├─ HTTPS/JSON ─ REST API ─┤
+ Admin dashboard ┘   (Express, JWT, RBAC)  ├─ Services: auth, stations, search, reservations, sessions & payment,
+                                           │            IoT, notifications, reports, scheduler, backups
+ Charger sensors ── MQTT ── embedded broker┘
+ (simulated)                               └─ Simulated payment gateway (tokens only, no card numbers stored)
+```
+
+| Part | Technology |
 |---|---|
-| Moaid Abdu Ajlan | Team leader |
-| Fahad Abdullah Almousa | Developer |
-| Abdulrahman Fahd Al-Otaibi | Developer |
+| Web app (driver + admin) | React 19, Vite, React Router, Leaflet (OpenStreetMap), lucide icons |
+| Server | Node.js 22, Express 5, Zod validation, JWT, bcrypt |
+| Database | PostgreSQL 14+ (tested on 16) |
+| Sensor messages | MQTT (Aedes embedded broker, mqtt.js simulator) |
+| Reports | CSV and PDF (PDFKit) |
+| Tests | Vitest + Supertest (91 automated tests) |
+| CI | GitHub Actions |
 
-**Live demo (GitHub Pages):** https://fahadqdev.github.io/ChargeSpot/
+> The driver app is delivered as a responsive web app that works in mobile browsers. Packaging it with React Native is planned future work.
 
-The online demo runs the same API code inside the browser (SQLite compiled to WebAssembly), so nothing needs to be installed. Its data is saved only in your browser; use **Reset demo data** in the yellow banner to start again. The full client-server version below runs on Node.js.
+## Try it online
+**Live system:** https://chargespot-p5qo.onrender.com (hosted on Render with HTTPS; the free plan sleeps after 15 idle minutes, so the first visit can take about a minute).
 
----
+**Online demo without a server (GitHub Pages):** https://fahadqdev.github.io/ChargeSpot/ (the same web app with an in-browser demo backend and sample data). Rebuild it with `npm run build:pages` after changing the client, then commit `docs/`.
 
-## 1. Run it
+## Run it
 
-**Requirement:** [Node.js](https://nodejs.org) **22.13 or newer** (Node 24 LTS is recommended). Nothing else is needed: the database is a local SQLite file that is created on the first run.
+### Requirements
+- Node.js 22.12 or newer
+- PostgreSQL 14+ (local install, or Docker: `docker compose up -d`)
 
+### Steps
 ```bash
-git clone https://github.com/fahadQdev/ChargeSpot.git
-cd ChargeSpot
-npm install
+# 1. Database (skip if you already have PostgreSQL with user postgres/postgres)
+docker compose up -d
+
+# 2. Settings (only needed if your database URL is different)
+cp server/.env.example server/.env
+
+# 3. Install, build the web app, create tables and demo data
+npm run setup
+
+# 4. Start
 npm start
 ```
+Open **http://localhost:4000**. The start page asks whether you are a driver or an administrator, then shows the matching login.
 
-Open **http://localhost:3000** in your browser.
-
-| Account | Email | Password |
+| Role | Email | Password |
 |---|---|---|
-| Driver | `driver@chargespot.sa` | `Driver@123` |
-| Second driver | `driver2@chargespot.sa` | `Driver@123` |
-| Admin | `admin@chargespot.sa` | `Admin@123` |
+| Driver | ahmed.driver@chargespot.sa | Charge@2026 |
+| Admin | network.admin@chargespot.sa | Network@2026 |
 
-Other commands:
+Other demo drivers: khalid@example.com, noura@example.com, faisal@example.com (password `Driver@123`).
+Test cards: `4242 4242 4242 4242` is approved, `4000 0000 0000 0002` is declined.
 
-| Command | What it does |
-|---|---|
-| `npm test` | Runs the 20 automated test cases (`tests/api.test.js`) |
-| `npm run reset-db` | Deletes the database and creates it again with the demo data |
-| `npm run simulate -- <chargerId>` | Runs the charger sensor simulator from the terminal (the server must be running) |
-| `npm run build:pages` | Rebuilds the GitHub Pages demo in `docs/` (run it after changing the code, then commit `docs/`) |
+### Demo script (5 minutes)
+1. Choose **I am a driver** and log in → **Find & book** shows CCS2 stations nearest to Imam University.
+2. Press **View & book** on *Imam University Charging Hub* → reserve charger A1 starting in a few minutes.
+3. On the confirmation page, the action list shows what you can do. Press **Check in and start charging** (or type the reference on **Charge now**). A booking far in the future shows check-in locked, with the reason.
+4. Watch live kWh rise (the built-in sensor simulator charges 60× faster than real time) → **Stop charging** → receipt.
+5. Log out, choose **I am an administrator** → network overview, stations, alerts, people, reports (export CSV/PDF), history and backups.
+6. Simulate a charger fault from a terminal and watch it appear under **Alerts**:
+   ```bash
+   npm run simulate -- --charger 5 --event fault --message "Overheating"
+   ```
 
-To use another port: `PORT=4000 npm start` (macOS/Linux) or `set PORT=4000 && npm start` (Windows cmd).
+## Builds of the web app
+- `npm run build --prefix client`: the release design (scarlet, start page with role choice, action lists).
+- `VITE_UI=1 npm run build --prefix client`: the first design (teal, top menu).
+- `npx vite build --config vite.demo2.config.js` in `client/`: a single-file demo that runs in the browser with sample data and no server.
 
----
-
-## 2. Demo walkthrough (5 minutes)
-
-1. Log in as the **driver**. The **Find a charger** page shows the stations on a map and in a list, sorted by distance. Try the filters (connector, price, distance, available now).
-2. Open a station, press **Reserve** on a free charger, keep the suggested start time and confirm. You get a booking reference such as `CS-AB12CD`.
-3. Log in as the **second driver** in another browser (or a private window) and try to book the same charger at an overlapping time: the system refuses it (no double booking).
-4. Back as the first driver, go to **My bookings** and press **Check in**. The **Charging** page opens and shows the energy and the running cost live.
-5. Log in as the **admin** (another browser or private window) and open **IoT Simulator**. Choose the same charger and press **Auto-charge**: the driver's screen updates every few seconds. Press **Charging complete**: the session ends, the cost is calculated and the saved card is charged. The driver sees the receipt.
-6. As the admin, look at the **Dashboard** (sessions today, revenue, chargers by status), **Stations** (add/edit stations and chargers, set a charger Out of Service) and **Users** (suspend or delete accounts).
-
-Test cards for the simulated payment gateway: `4242 4242 4242 4242` is approved, `4000 0000 0000 0002` is declined (any future expiry date and any 3-digit CVV).
-
----
-
-## 3. What is implemented in this release
-
-The release implements all **High (Must-have)** items of the product backlog: **26 of 36 items, 153 of 199 story points (77%)**.
-
-| Backlog ID | Feature | Status |
-|---|---|---|
-| PLT-01 | Repository, database schema, run scripts | Done |
-| AUTH-01 | Driver registration and login | Done |
-| AUTH-03 | Role-based access control (Driver / Admin), checked on the server | Done |
-| SEC-01 | Input validation and database integrity constraints | Done |
-| SEC-02 | Hashed passwords (bcrypt); only a card token and the last 4 digits are stored | Done |
-| DRV-01 | Driver profile and vehicles | Done |
-| DRV-02 | Saved payment method | Done |
-| SRCH-01 | Nearby stations on a map and in a list | Done |
-| SRCH-02 | Filters: distance, connector, price, availability | Done |
-| SRCH-03 | Station page with chargers, prices, live status and booked slots | Done |
-| RES-01 | Reserve a charger for a time window (connector must match the vehicle) | Done |
-| RES-02 | No double booking (database transaction + overlap check) | Done |
-| RES-03 | Automatic release when the driver does not check in within 15 minutes | Done |
-| RES-04 | Modify or cancel a booking | Done |
-| SES-01 | Check in with the booking reference | Done |
-| SES-02 | Energy tracking from sensor messages; automatic end of the session | Done |
-| SES-03 | Cost = kWh × price per kWh, rounded to 2 decimals | Done |
-| SES-04 | Payment with the saved card (simulated gateway) and a digital receipt | Done |
-| STN-01 | Admin: create, update, delete stations | Done |
-| STN-02 | Admin: register and edit charger ports | Done |
-| STN-03 | Admin: set a charger Available or Out of Service | Done |
-| ADM-01 | Admin dashboard: active stations, sessions today, revenue | Done |
-| ADM-03 | Admin: view, suspend, reactivate and delete user accounts | Done |
-| IOT-01 | Simulated sensor messages update the charger status; unknown chargers are rejected and logged | Done |
-| PLT-02 | Wireframes | In the project report |
-| PLT-03 | Testing | 20 automated tests + test plan in the report |
-
-Planned for a later release (Medium/Low): password reset (AUTH-02), notifications (DRV-04), booking history filters (DRV-03), charger history (STN-04), fault alerts (IOT-02), utilization trends (ADM-02), reports and export (RPT-01, RPT-02), automatic backups (SEC-03).
-
----
-
-## 4. Architecture
-
-The code follows the **layered client-server architecture** from the Phase 2 design:
-
+## Tests
+```bash
+createdb -U postgres chargespot_test   # once (docker compose creates it for you)
+npm test
 ```
-public/            Presentation layer  - web client (driver app + admin dashboard)
-server/routes.js   Application layer   - REST API: login token, role and input checks
-server/services/   Application layer   - business logic (reservations, sessions, IoT, charger status)
-server/db.js       Data layer          - SQLite database, schema and integrity constraints
-scripts/           Charger sensor simulator and the GitHub Pages build
-web/               In-browser version of the server for the GitHub Pages demo
-docs/              Built GitHub Pages site (generated by npm run build:pages)
-tests/             Automated tests (node:test)
+The suite covers every use case developed in Sprints 1–3 (91 tests). The test plan and its results are in the project report (section 17).
+
+## Backups and recovery (SEC-03)
+- Automatic backup every 24 hours while the server runs, plus **Run backup now** in *Admin → Audit & backups*, or `npm run backup --prefix server`.
+- Files are written to `server/backups/`. Restore with:
+  ```bash
+  psql postgres://postgres:postgres@localhost:5432/chargespot -f server/backups/<file>.sql
+  ```
+
+## Configuration (`server/.env`)
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | postgres://postgres:postgres@localhost:5432/chargespot | Main database |
+| `PORT` | 4000 | Web/API port |
+| `JWT_SECRET` | (dev value) | **Change in production** |
+| `GRACE_MINUTES` | 15 | Check-in grace period before a booking is released |
+| `REMINDER_MINUTES` | 30 | Reminder before the booking starts |
+| `OFFLINE_MINUTES` | 10 | Silence after which a charger is flagged offline |
+| `MQTT_PORT` | 1883 | Sensor broker port |
+| `AUTO_SIMULATE` | true | Built-in sensor simulator for demos |
+
+## Project structure
+```
+client/            React web app (driver and admin)
+server/src/        API, services, IoT broker, scheduler
+server/tests/      Automated tests (Vitest + Supertest)
+server/scripts/    Database setup, backup
 ```
 
-**Technology:** Node.js, Express, SQLite (built into Node), JSON Web Tokens, bcrypt, Leaflet + OpenStreetMap tiles for the map.
-
-**Differences from the Phase 2 design, and why:**
-
-* **SQLite instead of PostgreSQL**, so the client can run the release with one command and no database server. The schema uses standard SQL and the same constraints, so it can move to PostgreSQL later.
-* **One responsive web app** instead of a separate mobile app: the driver pages work on a phone browser. A native app can use the same REST API later.
-* **Sensors send HTTP messages** (`POST /api/iot/messages`, authenticated with a per-charger device key) instead of MQTT, because the sensors are simulated in this release.
-
----
-
-## 5. Main API endpoints
-
-| Method | Endpoint | Who |
-|---|---|---|
-| POST | `/api/auth/register`, `/api/auth/login` | Everyone |
-| GET/PUT | `/api/me`, `/api/me/vehicles`, `/api/me/payment-method` | Driver |
-| GET | `/api/stations?lat=&lng=&connector=&max_price=&radius_km=&available=1` | Logged in |
-| GET | `/api/stations/:id` | Logged in |
-| GET/POST | `/api/reservations` · PUT `/api/reservations/:id` · POST `/api/reservations/:id/cancel` | Driver |
-| POST | `/api/sessions/check-in` · GET `/api/sessions/active` · POST `/api/sessions/:id/pay` | Driver |
-| GET | `/api/admin/dashboard`, `/api/admin/stations`, `/api/admin/users` | Admin |
-| POST/PUT/DELETE | `/api/admin/stations…`, `/api/admin/chargers…`, `/api/admin/users…` | Admin |
-| POST | `/api/iot/messages` | Charger sensor (device key) |
-
----
-
-## 6. Business rules
-
-* A booking lasts 15 minutes to 4 hours and can be made up to 7 days ahead.
-* The vehicle's connector must match the charger's connector.
-* Two bookings on the same charger can never overlap, and a driver cannot hold two bookings at the same time.
-* Check-in opens 15 minutes before the start time and closes 15 minutes after it. After that the booking is **Expired** and the charger is released (the scheduler runs every 15 seconds).
-* Charger status: **Out of Service** (set by the admin or a sensor fault) › **Occupied** (active session) › **Reserved** (booking starts within 10 minutes or is running) › **Available**.
+## Known limitations of this release
+- On the free hosting plan the site sleeps when idle, demo data is reloaded when it wakes, and **Run backup now** is not available there (it works when the system runs on a computer).
+- Email/SMS delivery is simulated: notifications appear in the app, and the password-reset code is shown on screen outside production.
+- Map tiles come from OpenStreetMap and need an internet connection.
